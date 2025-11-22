@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StinkerBuddy: The Stink Oracle</title>
+    <link rel="icon" type="image/x-icon" href="/assets/icon/favicon.ico">
+    <style>
+        /* --- EARTHY & GOLD THEME: Professional and Grounded --- */
+        
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            background: #fdf6e3; /* Light Cream Background */
+            color: #584f4f; /* Dark Brown Text */
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            padding: 30px 20px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        h1 { color: #8d6e63; /* Medium Brown */ font-size: 36px; margin-bottom: 5px; font-weight: 300; }
+        h2 {
+            color: #af8d5f; /* Gold/Bronze */
+            font-size: 24px;
+            border-bottom: 2px solid #e0d7c7; /* Light Taupe Line */
+            padding-bottom: 10px;
+            margin-top: 30px;
+        }
+        .subtitle {
+            color: #8d6e63;
+            font-style: italic;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        
+        /* Input Form Layout */
+        .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 30px; margin-bottom: 25px; text-align: left; padding: 0 20px; }
+        .input-item { display: flex; flex-direction: column; gap: 5px; }
+        .input-item label { font-weight: 600; font-size: 14px; color: #6d5b53; }
+        .input-item input, .input-item select {
+            padding: 10px;
+            border: 1px solid #e0d7c7;
+            border-radius: 6px;
+            width: 100%;
+            transition: border-color 0.3s;
+        }
+        .input-item input:focus, .input-item select:focus { border-color: #af8d5f; outline: none; }
+        
+        /* 9 Core Score Metrics Grid */
+        .input-score-grid {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px 20px;
+            margin-top: 15px;
+        }
+        .score-item { 
+            display: flex; flex-direction: column; 
+            border: 1px solid #e0d7c7; 
+            border-radius: 8px; 
+            padding: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .score-item label { font-size: 13px; font-weight: 400; color: #8d6e63; }
+        .score-item input, .score-item select { width: 100%; text-align: center; }
+        .score-item-calculated { 
+            background-color: #fcf8e3; /* Soft Gold Highlight */
+            padding: 8px; 
+            border-radius: 4px; 
+            font-weight: bold;
+            color: #af8d5f; 
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        /* Stink Rankings Table */
+        .stink-rankings { margin-top: 20px; border-collapse: collapse; width: 100%; }
+        .stink-rankings th, .stink-rankings td { border: 1px solid #e0d7c7; padding: 12px; text-align: left; }
+        .stink-rankings th { background-color: #8d6e63; color: white; }
+        .stink-emoji { font-size: 28px; text-align: center; }
+        
+        /* Buttons, Modals, and Report Styling */
+        button { 
+            padding: 12px 25px; 
+            margin: 8px; 
+            background-color: #000; /* Black buttons */
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: 600; 
+            border-radius: 8px; 
+            transition: background-color 0.3s, transform 0.1s; 
+            letter-spacing: 0.5px;
+        }
+        button:hover { background-color: #333; transform: translateY(-1px); }
+        .button-secondary { background-color: #333; } /* Secondary Dark Gray */
+        #current-score { 
+            color: #e53935; /* Stink Color (Red) */ 
+            font-size: 22px; 
+            padding: 10px; 
+            border: 1px dashed #e0d7c7; 
+            background: #fffafa;
+            border-radius: 6px;
+        }
+        #report-output { 
+            border: 1px solid #af8d5f; /* Gold Border */
+            background-color: #fffaf0; /* Off-white for report */
+            text-align: left; 
+            font-size: 0.7em; /* Reduced font for better PDF fit */
+            line-height: 1.2;
+            padding: 10px;
+            display: none; /* Hide the div since now using modal */
+        }
+        #report-output .metric-label { font-weight: bold; color: #8d6e63; display: inline-block; width: 180px; }
+        #doc-modal-content, #methodology-content-hidden, #report-modal-content {
+            font-size: 0.7em; /* Reduced font for better PDF fit */
+            line-height: 1.2;
+            text-align: left;
+        }
+        
+        /* Modal Styles */
+        .modal { z-index: 1000; }
+        .modal-content { max-width: 700px; }
+        .modal-header { border-bottom: 2px solid #af8d5f; }
+        .modal-pdf-btn { background-color: #000; }
+        .modal-pdf-btn:hover { background-color: #333; }
+        
+        /* Monogram Logo – Top-Left Fixed */
+        #monogram-logo {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            width: 60px;
+            height: auto;
+            z-index: 20;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 10px rgba(175, 141, 95, 0.5)); /* Gold glow */
+            transition: opacity 0.3s ease;
+        }
+        #monogram-logo:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+    <!-- Monogram Logo – Top-Left -->
+    <img src="assets/images/monogram.png" alt="Monogram" id="monogram-logo">
+
+    <div class="container">
+        <h1>StinkerBuddy: The Stink Oracle</h1>
+        <p class="subtitle">Compliant, Transparent, and Ready to Predict.</p>
+        
+        <h2>Financials & Geography</h2>
+        <div class="input-group">
+            <div class="input-item">
+                <label for="local-revenue">1. Annual Revenue (Local Currency):</label>
+                <input type="text" id="local-revenue" value="150000" placeholder="e.g., 150,000" oninput="formatNumber(this)" onblur="formatNumber(this)">
+            </div>
+            <div class="input-item">
+                <label for="local-ebit">2. EBIT (Local Currency):</label>
+                <input type="text" id="local-ebit" value="30000" placeholder="e.g., 30,000" oninput="formatNumber(this)" onblur="formatNumber(this)">
+            </div>
+            <div class="input-item">
+                <label for="local-liabilities">3. Liabilities (Local Currency):</label>
+                <input type="text" id="local-liabilities" value="100000" placeholder="e.g., 100,000" oninput="formatNumber(this)" onblur="formatNumber(this)">
+            </div>
+             <div class="input-item">
+                <label for="collateral-ratio">4. Collateral Ratio (%):</label>
+                <input type="number" id="collateral-ratio" min="0" max="1000" value="150" placeholder="e.g., 150">
+            </div>
+            <div class="input-item">
+                <label for="country">Country:</label>
+                <select id="country" onchange="updateExchangeRate()">
+                    <option value="ZA" selected>ZA - South Africa</option>
+                    <option value="NG">NG - Nigeria</option>
+                    <option value="US">US - USA</option>
+                    <option value="CA">CA - Canada</option>
+                    <option value="MX">MX - Mexico</option>
+                    <option value="BR">BR - Brazil</option>
+                    <option value="CN">CN - China</option>
+                    <option value="IN">IN - India</option>
+                    <option value="JP">JP - Japan</option>
+                    <option value="DE">DE - Germany</option>
+                    <option value="GB">GB - United Kingdom</option>
+                    <option value="FR">FR - France</option>
+                    <option value="AU">AU - Australia</option>
+                    <option value="SA">SA - Saudi Arabia</option>
+                    <option value="KR">KR - South Korea</option>
+                    <option value="KE">KE - Kenya</option>
+                    <option value="VN">VN - Vietnam</option>
+                    <option value="PH">PH - Philippines</option>
+                    <option value="TH">TH - Thailand</option>
+                    <option value="NZ">NZ - New Zealand</option>
+                    <option value="IT">IT - Italy</option>
+                    <option value="ES">ES - Spain</option>
+                    <option value="NL">NL - Netherlands</option>
+                    <option value="CH">CH - Switzerland</option>
+                    <option value="BE">BE - Belgium</option>
+                </select>
+            </div>
+            <div class="input-item">
+                <label for="exchange-rate">Exchange Rate (Local to 1 USD):</label>
+                <input type="number" id="exchange-rate" min="0.01" value="17.87" step="0.01">
+            </div>
+             <div class="input-item">
+                <label for="industry">Industry:</label>
+                <select id="industry">
+                    <option value="Resources">Resources</option>
+                    <option value="Basic Materials">Basic Materials</option>
+                    <option value="Energy">Energy</option>
+                    <option value="Financials">Financials</option>
+                    <option value="Real Estate">Real Estate</option>
+                    <option value="Industrials" selected>Industrials</option>
+                    <option value="Consumer Goods">Consumer Goods</option>
+                    <option value="Services">Services</option>
+                    <option value="Tech">Tech</option>
+                    <option value="Telkom">Telkom</option>
+                    <option value="Other">Other</option>
+                    <option value="Healthcare">Healthcare</option>
+                    <option value="Utilities">Utilities</option>
+                </select>
+            </div>
+        </div>
+        
+        <h2>The 9 Pillars of Stink (0-27 Score)</h2>
+        <div class="input-score-grid">
+            <div class="score-item">
+                <label>1. Revenue Score (USD Tiers)</label>
+                <div id="score-revenue" class="score-item-calculated">N/A</div>
+            </div>
+            <div class="score-item">
+                <label>2. Profit Margin Score</label>
+                <div id="score-pm" class="score-item-calculated">N/A</div>
+            </div>
+            <div class="score-item">
+                <label>3. Valuation Score (Ratio)</label>
+                <div id="score-val" class="score-item-calculated">N/A</div>
+            </div>
+            <div class="score-item">
+                <label for="score-wcr">4. Working Capital Ratio Input</label>
+                <input type="number" id="score-wcr" min="0" value="1.5" placeholder="Enter Ratio e.g. 1.5">
+            </div>
+             <div class="score-item">
+                <label>5. Collateral Ratio Score</label>
+                <div id="score-collateral" class="score-item-calculated">N/A</div>
+            </div>
+            <div class="score-item">
+                <label for="score-dq">6. Data Quality Score (0-3)</label>
+                <input type="number" id="score-dq" min="0" max="3" value="2">
+            </div>
+            <div class="score-item">
+                <label for="score-bs">7. Brand Strength Score (0-3)</label>
+                <input type="number" id="score-bs" min="0" max="3" value="2">
+            </div>
+            <div class="score-item">
+                <label for="score-m">8. Management Score (0-3)</label>
+                <input type="number" id="score-m" min="0" max="3" value="2">
+            </div>
+            <div class="score-item">
+                <label for="score-age">9. Age of Business Score (0-3)</label>
+                <input type="number" id="score-age" min="0" max="3" value="2">
+            </div>
+        </div>
+
+        <button onclick="calculateScore()">Calculate Stink Score</button>
+        <div id="current-score" style="margin-top: 15px;">Stinkers Index Score: N/A</div>
+
+        
+        <h2>The Stink Rankings (0-27)</h2>
+        
+        <table class="stink-rankings">
+            <thead>
+                <tr>
+                    <th>Score Range (0-27)</th>
+                    <th>Stink Ranking</th>
+                    <th>Emoji</th>
+                </tr>
+            </thead>
+            <tbody id="ranking-body">
+                <tr><td>22 - 27</td><td>Pure Essence of Spring</td><td class="stink-emoji">🌸</td></tr>
+                <tr><td>17 - 21</td><td>Morning Dew Freshness</td><td class="stink-emoji">💧</td></tr>
+                <tr><td>12 - 16</td><td>Mild Earthy Aroma</td><td class="stink-emoji">🌿</td></tr>
+                <tr><td>7 - 11</td><td>Uncertain Whiff</td><td class="stink-emoji">💨</td></tr>
+                <tr><td>0 - 6</td><td>A True Stinker</td><td class="stink-emoji">🤢</td></tr>
+                <tr id="user-ranking" style="background-color: #fffaf0; font-weight: bold; display: none;">
+                    <td>Your Result:</td>
+                    <td id="user-rank-name" style="color: #af8d5f;"></td>
+                    <td id="user-rank-emoji" class="stink-emoji"></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Underlying Metrics & Report</h2>
+        <button id="download-full-methodology" type="button" class="button-secondary" onclick="openReportPDFModal()">
+            <span style="font-size: 1.2em; vertical-align: middle;">▼</span> Download Full Methodology
+        </button>
+        <button onclick="openDocModal()">Assistance for Completion of Inputs</button>
+
+        <h3>Break It Down (Report)</h3>
+        <button onclick="generateReport()">Generate Report</button>
+        <div id="report-output">
+            Click 'Calculate Stink Score' above, then click 'Generate Report' here to see the PIT PD, TTC PD, and LGD calculations.
+        </div>
+
+    </div>
+
+    <!-- Hidden div for methodology PDF generation -->
+    <div id="methodology-content-hidden" style="display: none;">
+        <h4>PIT PD, TTC PD, and LGD Methodology</h4>
+        <p>The **Point-in-Time Probability of Default (PIT PD)** is calculated as: $firm\_baseline + (country\_premium \times (1 - \text{Score}/27))$, capped at 20%. This reflects current risk by adjusting the firm's industry/revenue baseline with a country-specific premium based on the Stinkers Index Score (0-27).</p>
+        <p>The **Through-The-Cycle Probability of Default (TTC PD)** normalizes the current PIT PD over a long-term economic cycle: $TTC\ PD = PIT\ PD / (1 - \mu)$, where $\mu$ is the country’s economic stress factor.</p>
+        <p>The **Loss Given Default (LGD)** represents the potential loss in funds if a default occurs: $LGD = MAX(0, 1 - \text{Collateral Ratio}/100)$.</p>
+        
+        <hr>
+        
+        <h4>Input Explanations</h4>
+        <h5>Revenue (local currency)</h5>
+        <p><strong>Layman:</strong> This is how much money your SME makes in a year from sales. Enter in local currency; converted to USD for scoring. Micro SMEs may have revenue like 150,000 ZAR, while larger ones reach 10,000,000 ZAR.</p>
+        <p><strong>Accountant:</strong> Total income from sales before expenses, taxes, or deductions. Converted to USD for scoring: ≤$12,000 = 0, $12,001–$280,000 = 1, $280,001–$675,000 = 2, >$675,000 = 3.</p>
+        <h5>EBIT (local currency)</h5>
+        <p><strong>Layman:</strong> Your SME’s profit after costs like rent or supplies, but before taxes or loan interest. For example, 2,000,000 ZAR for a big business. Converted to USD for Profit Margin calculation.</p>
+        <p><strong>Accountant:</strong> Operating profit, revenue minus operating expenses, excluding interest and taxes. Converted to USD for Profit Margin calculation.</p>
+        <h5>Liabilities (local currency)</h5>
+        <p><strong>Layman:</strong> How much your SME owes, like loans or bills. Converted to USD for Valuation and PD calculations.</p>
+        <p><strong>Accountant:</strong> Total debts and obligations. Converted to USD for Valuation and PD calculations.</p>
+        <h5>Profit Margin (%)</h5>
+        <p><strong>Layman:</strong> How much profit you keep from sales, as a %. Calculated as EBIT ÷ Revenue. Aim for >8% to score higher!</p>
+        <p><strong>Accountant:</strong> Calculated as (EBIT/Revenue) × 100, scored as: ≤8% = 0, >8% = 1, >12% = 2, >18% = 3. Benchmarks are: Basic Materials/Energy 12%; Financials/Real Estate 15%; Industrials/Tech/Services 10%; Other/Healthcare/Utilities 8%.</p>
+        <h5>Valuation (Ratio)</h5>
+        <p><strong>Layman:</strong> What your SME is worth. Calculated as (Sector Multiplier × Revenue) - Liabilities. Scored by ratio of Valuation to Revenue. Override with your own value for higher scores.</p>
+        <p><strong>Accountant:</strong> Calculated as (Multiplier × Revenue) - Liabilities. Scored by ratio (Valuation/Revenue): >2.5 = 3, >1 = 2, >0 = 1, ≤0 = 0.</p>
+        <h5>Working Capital Ratio (Input)</h5>
+        <p><strong>Layman:</strong> Shows if your SME has enough cash to pay bills. Calculate current assets ÷ current liabilities and enter the ratio. Score: >2 = 3, >1.5 = 2, ≥1 = 1, <1 = 0.</p>
+        <h5>Collateral Ratio (%)</h5>
+        <p><strong>Layman:</strong> How much stuff your SME owns compared to what you owe. Calculate assets ÷ debts as a % and enter it. Affects LGD.</p>
+        <p><strong>Accountant:</strong> Total asset value divided by total liabilities, scored as: >150% = 3, >100% = 2, ≥50% = 1, <50% = 0. Affects LGD calculation.</p>
+        
+        <p style="text-align: center; margin-top: 20px;">*Not a financial expert? Talk to a pro!*</p>
+    </div>
+
+    <!-- Methodology Modal -->
+    <div id="doc-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+        <div class="modal-content" style="background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 600px; border-radius: 10px; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+            <div class="modal-header">
+                <h3 style="color: #af8d5f;">Calculation Methodology & Explanations</h3>
+                <span class="close-btn" onclick="closeDocModal()" style="color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; position: absolute; right: 20px; top: 15px;">&times;</span>
+                <button onclick="closeDocModal()" style="position: absolute; left: 20px; top: 15px; background: #000; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Back</button>
+            </div>
+            <div id="doc-modal-content">
+                <h4>PIT PD, TTC PD, and LGD Methodology</h4>
+                <p>The **Point-in-Time Probability of Default (PIT PD)** is calculated as: $firm\_baseline + (country\_premium \times (1 - \text{Score}/27))$, capped at 20%. This reflects current risk by adjusting the firm's industry/revenue baseline with a country-specific premium based on the Stinkers Index Score (0-27).</p>
+                <p>The **Through-The-Cycle Probability of Default (TTC PD)** normalizes the current PIT PD over a long-term economic cycle: $TTC\ PD = PIT\ PD / (1 - \mu)$, where $\mu$ is the country’s economic stress factor.</p>
+                <p>The **Loss Given Default (LGD)** represents the potential loss in funds if a default occurs: $LGD = MAX(0, 1 - \text{Collateral Ratio}/100)$.</p>
+                
+                <hr>
+                
+                <h4>Input Explanations</h4>
+                <h5>Revenue (local currency)</h5>
+                <p><strong>Layman:</strong> This is how much money your SME makes in a year from sales. Enter in local currency; converted to USD for scoring. Micro SMEs may have revenue like 150,000 ZAR, while larger ones reach 10,000,000 ZAR.</p>
+                <p><strong>Accountant:</strong> Total income from sales before expenses, taxes, or deductions. Converted to USD for scoring: ≤$12,000 = 0, $12,001–$280,000 = 1, $280,001–$675,000 = 2, >$675,000 = 3.</p>
+                <h5>EBIT (local currency)</h5>
+                <p><strong>Layman:</strong> Your SME’s profit after costs like rent or supplies, but before taxes or loan interest. For example, 2,000,000 ZAR for a big business. Converted to USD for Profit Margin calculation.</p>
+                <p><strong>Accountant:</strong> Operating profit, revenue minus operating expenses, excluding interest and taxes. Converted to USD for Profit Margin calculation.</p>
+                <h5>Liabilities (local currency)</h5>
+                <p><strong>Layman:</strong> How much your SME owes, like loans or bills. Converted to USD for Valuation and PD calculations.</p>
+                <p><strong>Accountant:</strong> Total debts and obligations. Converted to USD for Valuation and PD calculations.</p>
+                <h5>Profit Margin (%)</h5>
+                <p><strong>Layman:</strong> How much profit you keep from sales, as a %. Calculated as EBIT ÷ Revenue. Aim for >8% to score higher!</p>
+                <p><strong>Accountant:</strong> Calculated as (EBIT/Revenue) × 100, scored as: ≤8% = 0, >8% = 1, >12% = 2, >18% = 3. Benchmarks are: Basic Materials/Energy 12%; Financials/Real Estate 15%; Industrials/Tech/Services 10%; Other/Healthcare/Utilities 8%.</p>
+                <h5>Valuation (Ratio)</h5>
+                <p><strong>Layman:</strong> What your SME is worth. Calculated as (Sector Multiplier × Revenue) - Liabilities. Scored by ratio of Valuation to Revenue. Override with your own value for higher scores.</p>
+                <p><strong>Accountant:</strong> Calculated as (Multiplier × Revenue) - Liabilities. Scored by ratio (Valuation/Revenue): >2.5 = 3, >1 = 2, >0 = 1, ≤0 = 0.</p>
+                <h5>Working Capital Ratio (Input)</h5>
+                <p><strong>Layman:</strong> Shows if your SME has enough cash to pay bills. Calculate current assets ÷ current liabilities and enter the ratio. Score: >2 = 3, >1.5 = 2, ≥1 = 1, <1 = 0.</p>
+                <h5>Collateral Ratio (%)</h5>
+                <p><strong>Layman:</strong> How much stuff your SME owns compared to what you owe. Calculate assets ÷ debts as a % and enter it. Affects LGD.</p>
+                <p><strong>Accountant:</strong> Total asset value divided by total liabilities, scored as: >150% = 3, >100% = 2, ≥50% = 1, <50% = 0. Affects LGD calculation.</p>
+                
+                <p style="text-align: center; margin-top: 20px;">*Not a financial expert? Talk to a pro!*</p>
+                
+                <button class="modal-pdf-btn" onclick="downloadMethodologyPDF()">Download Full Methodology (Generated from Content)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report PDF Modal -->
+    <div id="report-pdf-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+        <div class="modal-content" style="background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 800px; border-radius: 10px; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.2); height: 80vh; display: flex; flex-direction: column;">
+            <div class="modal-header">
+                <h3 style="color: #af8d5f;">Full Methodology Report</h3>
+                <span class="close-btn" onclick="closeReportPDFModal()" style="color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; position: absolute; right: 20px; top: 15px;">&times;</span>
+                <button onclick="closeReportPDFModal()" style="position: absolute; left: 20px; top: 15px; background: #000; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Back</button>
+                <button class="modal-pdf-btn" onclick="downloadReportPDF()" style="position: absolute; right: 150px; top: 15px; padding: 5px 10px; font-size: 14px;">Download PDF</button>
+            </div>
+            <iframe src="assets/document/report.pdf" style="width:100%; height: calc(100% - 80px); border: none; flex: 1;"></iframe>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="report-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4);">
+        <div class="modal-content" style="background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 700px; border-radius: 10px; position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+            <div class="modal-header">
+                <h3 style="color: #af8d5f;">Stink Report</h3>
+                <span class="close-btn" onclick="closeReportModal()" style="color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; position: absolute; right: 20px; top: 15px;">&times;</span>
+                <button onclick="closeReportModal()" style="position: absolute; left: 20px; top: 15px; background: #000; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Back</button>
+            </div>
+            <div id="report-modal-content">
+                <p>Click 'Calculate Stink Score' above, then click 'Generate Report' here to see the PIT PD, TTC PD, and LGD calculations.</p>
+            </div>
+            <button id="download-report-modal-btn" class="modal-pdf-btn" onclick="downloadReport('report')" style="display: none;">Download Report PDF</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        const { jsPDF } = window.jspdf;
+
+        // --- HARDCODED LOOKUP TABLES (Updated to match methodology) ---
+        
+        const BASELINE_PD_MATRIX = {
+            'Financials': [6.0, 4.5, 3.0, 2.0], 'Real Estate': [6.0, 4.5, 3.0, 2.0],
+            'Industrials': [6.0, 4.5, 3.0, 2.0], 'Consumer Goods': [6.0, 4.5, 3.0, 2.0], 'Services': [6.0, 4.5, 3.0, 2.0], 'Tech': [6.0, 4.5, 3.0, 2.0], 'Telkom': [6.0, 4.5, 3.0, 2.0],
+            'Resources': [4.5, 3.5, 2.5, 1.5], 'Basic Materials': [4.5, 3.5, 2.5, 1.5], 'Energy': [4.5, 3.5, 2.5, 1.5],
+            'Healthcare': [3.0, 2.5, 1.5, 1.0], 
+            'Utilities': [3.0, 2.5, 1.5, 1.0], 'Other': [3.0, 2.5, 1.5, 1.0]
+        };
+        const REVENUE_THRESHOLDS = [12000, 280000, 675000]; 
+
+        const COUNTRY_DATA = {
+            'ZA': { currency: 'ZAR', rate: 17.87, mu: 0.08, baseline: 0.35, name: 'South Africa' },
+            'NG': { currency: 'NGN', rate: 1500, mu: 0.12, baseline: 0.40, name: 'Nigeria' },
+            'US': { currency: 'USD', rate: 1, mu: 0.05, baseline: 0.05, name: 'USA' },
+            'CA': { currency: 'CAD', rate: 1.37, mu: 0.06, baseline: 0.05, name: 'Canada' },
+            'MX': { currency: 'MXN', rate: 20, mu: 0.10, baseline: 0.15, name: 'Mexico' },
+            'BR': { currency: 'BRL', rate: 5.5, mu: 0.10, baseline: 0.38, name: 'Brazil' },
+            'CN': { currency: 'CNY', rate: 7, mu: 0.07, baseline: 0.10, name: 'China' },
+            'IN': { currency: 'INR', rate: 83, mu: 0.09, baseline: 0.37, name: 'India' },
+            'JP': { currency: 'JPY', rate: 150, mu: 0.04, baseline: 0.05, name: 'Japan' },
+            'DE': { currency: 'EUR', rate: 0.92, mu: 0.04, baseline: 0.05, name: 'Germany' },
+            'GB': { currency: 'GBP', rate: 0.77, mu: 0.05, baseline: 0.05, name: 'United Kingdom' },
+            'FR': { currency: 'EUR', rate: 0.92, mu: 0.04, baseline: 0.05, name: 'France' },
+            'AU': { currency: 'AUD', rate: 1.50, mu: 0.06, baseline: 0.05, name: 'Australia' },
+            'SA': { currency: 'SAR', rate: 3.75, mu: 0.07, baseline: 0.10, name: 'Saudi Arabia' },
+            'KR': { currency: 'KRW', rate: 1400, mu: 0.06, baseline: 0.05, name: 'South Korea' },
+            'KE': { currency: 'KES', rate: 140, mu: 0.12, baseline: 0.20, name: 'Kenya' },
+            'VN': { currency: 'VND', rate: 25000, mu: 0.10, baseline: 0.15, name: 'Vietnam' },
+            'PH': { currency: 'PHP', rate: 58, mu: 0.10, baseline: 0.15, name: 'Philippines' },
+            'TH': { currency: 'THB', rate: 36, mu: 0.09, baseline: 0.10, name: 'Thailand' },
+            'NZ': { currency: 'NZD', rate: 1.65, mu: 0.06, baseline: 0.05, name: 'New Zealand' },
+            'IT': { currency: 'EUR', rate: 0.92, mu: 0.05, baseline: 0.05, name: 'Italy' },
+            'ES': { currency: 'EUR', rate: 0.92, mu: 0.05, baseline: 0.05, name: 'Spain' },
+            'NL': { currency: 'EUR', rate: 0.92, mu: 0.04, baseline: 0.05, name: 'Netherlands' },
+            'CH': { currency: 'CHF', rate: 0.89, mu: 0.04, baseline: 0.05, name: 'Switzerland' },
+            'BE': { currency: 'EUR', rate: 0.92, mu: 0.04, baseline: 0.05, name: 'Belgium' }
+        };
+
+        const SECTOR_MULTIPLIERS = {
+            'Resources': 1.5, 'Basic Materials': 1.5, 'Energy': 2.0,
+            'Financials': 2.5, 'Real Estate': 1.8,
+            'Industrials': 2.0, 'Consumer Goods': 2.2, 'Services': 2.8, 'Tech': 3.5, 'Telkom': 2.5,
+            'Other': 1.0, 'Healthcare': 3.0, 'Utilities': 1.5
+        };
+
+        // Global variables for calculated metrics
+        let metrics = {
+            usdRevenue: 0, usdEbit: 0, usdLiabilities: 0,
+            revenueScore: 0, pmScore: 0, valScore: 0, wcrScore: 0, collateralScore: 0,
+            firm_baseline: 0,
+            totalScore: 0, 
+            pitPD: 0, ttcPD: 0, lgd: 0,
+            rankName: 'N/A'
+        };
+
+        // --- SCORING FUNCTIONS (Fixed tierIndex) ---
+
+        function getRevenueScore(usdRevenue) {
+            if (usdRevenue > REVENUE_THRESHOLDS[2]) return 3;
+            if (usdRevenue > REVENUE_THRESHOLDS[1]) return 2;
+            if (usdRevenue > REVENUE_THRESHOLDS[0]) return 1;
+            return 0; 
+        }
+
+        function getProfitMarginScore(pm) {
+            if (pm > 0.18) return 3;
+            if (pm > 0.12) return 2;
+            if (pm > 0.08) return 1;
+            return 0;
+        }
+
+        function getValuationScore(valRatio) { 
+            if (valRatio > 2.5) return 3;
+            if (valRatio > 1) return 2;
+            if (valRatio > 0) return 1;
+            return 0; 
+        }
+
+        function getWCRScore(ratio) {
+            if (ratio > 2) return 3;
+            if (ratio > 1.5) return 2;
+            if (ratio >= 1) return 1;
+            return 0; 
+        }
+
+        function getCollateralScore(ratio) {
+            if (ratio > 150) return 3;
+            if (ratio > 100) return 2;
+            if (ratio >= 50) return 1;
+            return 0; 
+        }
+
+        function getFirmBaselinePD(usdRevenue, industry) {
+            const revenueScore = getRevenueScore(usdRevenue);
+            const tierIndex = revenueScore; // Fixed: now low score = high PD index 0
+            if (BASELINE_PD_MATRIX[industry]) {
+                return BASELINE_PD_MATRIX[industry][tierIndex] / 100; 
+            }
+            return 0.05;
+        }
+        
+        // --- UI/UX Function: Update Exchange Rate on Country Change ---
+        function updateExchangeRate() {
+            const countryCode = document.getElementById('country').value;
+            const countryData = COUNTRY_DATA[countryCode];
+            document.getElementById('exchange-rate').value = countryData.rate;
+        }
+
+        // --- CORE CALCULATION LOGIC (Updated premium calculation) ---
+
+        function calculateScore() {
+            // 1. Get Inputs
+            const localRevenue = parseFloat(document.getElementById('local-revenue').value.replace(/,/g, '')) || 0;
+            const localEbit = parseFloat(document.getElementById('local-ebit').value.replace(/,/g, '')) || 0;
+            const localLiabilities = parseFloat(document.getElementById('local-liabilities').value.replace(/,/g, '')) || 0;
+            const collateralRatio = parseFloat(document.getElementById('collateral-ratio').value) || 0;
+            const countryCode = document.getElementById('country').value;
+            const industry = document.getElementById('industry').value;
+            const wcrInput = parseFloat(document.getElementById('score-wcr').value) || 0;
+            const dqInput = parseInt(document.getElementById('score-dq').value) || 0;
+            const bsInput = parseInt(document.getElementById('score-bs').value) || 0;
+            const mInput = parseInt(document.getElementById('score-m').value) || 0;
+            const ageInput = parseInt(document.getElementById('score-age').value) || 0;
+
+            const countryData = COUNTRY_DATA[countryCode];
+            const exchangeRate = parseFloat(document.getElementById('exchange-rate').value) || 1; 
+            if (!countryData || exchangeRate === 0) {
+                alert('Please ensure valid Country and Exchange Rate are selected/entered.');
+                return;
+            }
+
+            // 2. Currency Conversion
+            metrics.usdRevenue = localRevenue / exchangeRate;
+            metrics.usdEbit = localEbit / exchangeRate;
+            metrics.usdLiabilities = localLiabilities / exchangeRate;
+
+            // 3. Calculate the 9 Metrics Scores (0-3 each)
+            metrics.revenueScore = getRevenueScore(metrics.usdRevenue);
+            
+            const profitMargin = (metrics.usdRevenue > 0) ? metrics.usdEbit / metrics.usdRevenue : 0;
+            metrics.pmScore = getProfitMarginScore(profitMargin);
+            
+            const sectorMultiplier = SECTOR_MULTIPLIERS[industry] || 1.0;
+            const valuationUsd = (sectorMultiplier * metrics.usdRevenue) - metrics.usdLiabilities;
+            const valuationRatio = (metrics.usdRevenue > 0) ? valuationUsd / metrics.usdRevenue : 0;
+            metrics.valScore = getValuationScore(valuationRatio);
+            
+            metrics.wcrScore = getWCRScore(wcrInput);
+            metrics.collateralScore = getCollateralScore(collateralRatio);
+            
+            const directScores = dqInput + bsInput + mInput + ageInput;
+
+            // 4. Stinkers Index Score (0-27) Calculation (Sum of 9 Scores)
+            metrics.totalScore = metrics.revenueScore + metrics.pmScore + metrics.valScore + metrics.wcrScore + metrics.collateralScore + directScores;
+            metrics.totalScore = Math.min(27, Math.max(0, metrics.totalScore)); 
+
+            // 5. PIT PD Calculation (Updated with dynamic premium)
+            metrics.firm_baseline = getFirmBaselinePD(metrics.usdRevenue, industry);
+            const us_baseline = 0.05;
+            const scaling_factor = 0.5;
+            const country_baseline = countryData.baseline;
+            let country_premium = Math.max(0.08, (country_baseline - us_baseline) * scaling_factor);
+            let pitPD_calc = metrics.firm_baseline + (country_premium * (1 - metrics.totalScore / 27));
+            metrics.pitPD = Math.min(0.20, pitPD_calc); 
+
+            // 6. TTC PD Calculation
+            const mu = countryData.mu;
+            metrics.ttcPD = metrics.pitPD / (1 - mu); 
+
+            // 7. LGD Calculation
+            metrics.lgd = Math.max(0, 1 - (collateralRatio / 100)); 
+            
+            // 8. Update UI
+            document.getElementById('score-revenue').textContent = `${metrics.revenueScore}/3`;
+            document.getElementById('score-pm').textContent = `${metrics.pmScore}/3 (${(profitMargin*100).toFixed(1)}%)`;
+            document.getElementById('score-val').textContent = `${metrics.valScore}/3 (Ratio: ${valuationRatio.toFixed(2)})`;
+            document.getElementById('score-collateral').textContent = `${metrics.collateralScore}/3`;
+
+            document.getElementById('current-score').textContent = `Stinkers Index Score: ${metrics.totalScore} / 27`;
+            updateStinkRanking(metrics.totalScore);
+        }
+
+        // --- RANKING LOGIC (Unchanged Logic) ---
+
+        function updateStinkRanking(score) {
+            let rankName, rankEmoji;
+
+            if (score >= 22) { rankName = 'Pure Essence of Spring'; rankEmoji = '🌸'; }
+            else if (score >= 17) { rankName = 'Morning Dew Freshness'; rankEmoji = '💧'; }
+            else if (score >= 12) { rankName = 'Mild Earthy Aroma'; rankEmoji = '🌿'; }
+            else if (score >= 7) { rankName = 'Uncertain Whiff'; rankEmoji = '💨'; }
+            else { rankName = 'A True Stinker'; rankEmoji = '🤢'; }
+
+            metrics.rankName = rankName;
+            document.getElementById('user-rank-name').textContent = rankName;
+            document.getElementById('user-rank-emoji').textContent = rankEmoji;
+            document.getElementById('user-ranking').style.display = 'table-row';
+        }
+
+        // --- REPORT & MODAL FUNCTIONS ---
+
+        function generateReport() {
+            if (metrics.totalScore === 0 && metrics.usdRevenue === 0) {
+                alert('Please ensure you have entered valid inputs and calculated the Stink Score first.');
+                return;
+            }
+
+            const countryCode = document.getElementById('country').value;
+            const countryData = COUNTRY_DATA[countryCode];
+            const collateralRatio = parseFloat(document.getElementById('collateral-ratio').value) || 0;
+            
+            const firm_baseline_percent = (metrics.firm_baseline * 100).toFixed(2);
+            const pitPD_percent = (metrics.pitPD * 100).toFixed(2);
+            const ttcPD_percent = (metrics.ttcPD * 100).toFixed(2);
+            const lgd_percent = (metrics.lgd * 100).toFixed(2);
+            const recovery_per_1000 = (1000 * (1 - metrics.lgd)).toFixed(0);
+            const country_premium = Math.max(0.08, (countryData.baseline - 0.05) * 0.5);
+
+            const reportContent = `
+                <h4>Stink Report Generated</h4>
+                <p>This report details the underlying credit risk metrics calculated using the StinkersBuddy Methodology.</p>
+                
+                <ul>
+                    <li><span class="metric-label">Stinkers Index Score:</span> ${metrics.totalScore} / 27</li>
+                    <li><span class="metric-label">Stink Ranking:</span> ${metrics.rankName}</li>
+                    <li><span class="metric-label">Revenue (USD):</span> $${metrics.usdRevenue.toLocaleString()}</li>
+                </ul>
+
+                <br>
+                <h4>Risk Metrics Breakdown (Probability of Default)</h4>
+                
+                <ul>
+                    <li><span class="metric-label">Firm Baseline PD:</span> ${firm_baseline_percent}% <span style="font-size:12px; font-style: italic;">(Based on USD Revenue and Industry)</span></li>
+                    <li><span class="metric-label">Country Premium (CP):</span> ${(country_premium * 100).toFixed(2)}% <span style="font-size:12px; font-style: italic;">(For ${countryData.name})</span></li>
+                    <li><span class="metric-label">PIT PD:</span> <strong>${pitPD_percent}%</strong> (Max 20%) <span style="font-size:12px; font-style: italic;">— **Point-in-Time Risk**</span></li>
+                    <li><span class="metric-label">TTC PD:</span> <strong>${ttcPD_percent}%</strong> <span style="font-size:12px; font-style: italic;">— **Through-the-Cycle Risk** (adjusted by $\mu$: ${(countryData.mu * 100).toFixed(2)}%)</span></li>
+                    <li><span class="metric-label">LGD:</span> <strong>${lgd_percent}%</strong> <span style="font-size:12px; font-style: italic;">— **Loss Given Default** (based on ${collateralRatio}% Collateral Ratio)</span></li>
+                    <li style="margin-top: 10px;"><span class="metric-label" style="width: 170px;">Estimated Recovery:</span> $${recovery_per_1000} per $1000 loss.</li>
+                </ul>
+                <p style="margin-top: 15px; font-weight: bold;">
+                    Conclusion: This score reflects a PIT PD of ${pitPD_percent}% and a loss impact (LGD) of ${lgd_percent}%.
+                </p>
+            `;
+
+            document.getElementById('report-modal-content').innerHTML = reportContent;
+            document.getElementById('download-report-modal-btn').style.display = 'block';
+            document.getElementById('report-modal').style.display = 'block';
+        }
+        
+        // Methodology Modal Functions
+        const docModal = document.getElementById('doc-modal');
+        function openDocModal() { docModal.style.display = 'block'; }
+        function closeDocModal() { docModal.style.display = 'none'; }
+
+        // Report PDF Modal Functions
+        const reportPDFModal = document.getElementById('report-pdf-modal');
+        function openReportPDFModal() { reportPDFModal.style.display = 'block'; }
+        function closeReportPDFModal() { reportPDFModal.style.display = 'none'; }
+
+        function downloadReportPDF() {
+            const link = document.createElement('a');
+            link.href = 'assets/document/report.pdf';
+            link.download = 'StinkersBuddy_Methodology.pdf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Report Modal Functions
+        const reportModal = document.getElementById('report-modal');
+        function openReportModal() { reportModal.style.display = 'block'; }
+        function closeReportModal() { reportModal.style.display = 'none'; }
+
+        // Close modals on outside click
+        window.onclick = function(event) { 
+            if (event.target == docModal) { closeDocModal(); }
+            if (event.target == reportPDFModal) { closeReportPDFModal(); }
+            if (event.target == reportModal) { closeReportModal(); }
+        }
+
+        function downloadReport(type) {
+            let elementId, filename;
+            if (type === 'report') { 
+                elementId = 'report-modal-content'; 
+                filename = 'StinkerBuddy_Report.pdf'; 
+            }
+            
+            const element = document.getElementById(elementId);
+            if (!element) return alert('Element not found for PDF generation.');
+
+            html2canvas(element, { scale: 1, useCORS: true }).then(canvas => {
+                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190; 
+                const pageHeight = 277; // Adjusted for margins
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                pdf.addImage(imgData, 'JPEG', 10, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', 10, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                pdf.save(filename);
+            }).catch(err => {
+                console.error('PDF generation error:', err);
+                alert('Error generating PDF. Please try again.');
+            });
+        }
+
+        function downloadMethodologyPDF() {
+            const element = document.getElementById('methodology-content-hidden');
+            if (!element) return alert('Methodology content not found for PDF generation.');
+
+            // Temporarily clone and render the hidden element off-screen to avoid display:none issues
+            const clone = element.cloneNode(true);
+            clone.id = 'temp-methodology-clone';
+            clone.style.display = 'block';
+            clone.style.position = 'absolute';
+            clone.style.left = '-9999px';
+            clone.style.top = '0';
+            clone.style.width = '800px'; // Match container width for proper layout
+            clone.style.backgroundColor = '#fffaf0'; // Match report background
+            document.body.appendChild(clone);
+
+            html2canvas(clone, { scale: 1, useCORS: true }).then(canvas => {
+                document.body.removeChild(clone);
+                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 190; 
+                const pageHeight = 277; // Adjusted for margins
+                const imgHeight = canvas.height * imgWidth / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                pdf.addImage(imgData, 'JPEG', 10, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', 10, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                pdf.save('StinkersBuddy_Methodology.pdf');
+            }).catch(err => {
+                if (document.getElementById('temp-methodology-clone')) {
+                    document.body.removeChild(clone);
+                }
+                console.error('PDF generation error:', err);
+                alert('Error generating PDF. Please try again.');
+            });
+        }
+
+        // --- NUMBER FORMATTING FUNCTION ---
+        function formatNumber(input) {
+            let value = input.value.replace(/,/g, '');
+            if (isNaN(value) || value === '') return;
+            let num = parseFloat(value);
+            input.value = num.toLocaleString();
+        }
+
+        // --- INITIALIZATION ---
+        updateExchangeRate(); // Ensure initial exchange rate is set
+        calculateScore(); 
+    </script>
+</body>
+</html>
